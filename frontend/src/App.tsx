@@ -1,4 +1,49 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ApiError, getBackendHealth } from './api'
+import type { HealthResponse } from './api'
+
+type ConnectionState =
+  | { status: 'loading' }
+  | { status: 'connected'; data: HealthResponse }
+  | { status: 'error'; message: string }
+
 function App() {
+  const [connection, setConnection] = useState<ConnectionState>({
+    status: 'loading',
+  })
+  const activeControllerRef = useRef<AbortController | null>(null)
+
+  const checkBackend = useCallback(async () => {
+    activeControllerRef.current?.abort()
+    const controller = new AbortController()
+    activeControllerRef.current = controller
+
+    setConnection({ status: 'loading' })
+
+    try {
+      const data = await getBackendHealth(controller.signal)
+      if (!controller.signal.aborted) {
+        setConnection({ status: 'connected', data })
+      }
+    } catch (error) {
+      if (controller.signal.aborted) {
+        return
+      }
+      const message =
+        error instanceof ApiError
+          ? error.message
+          : 'An unexpected error occurred while checking the backend connection.'
+      setConnection({ status: 'error', message })
+    }
+  }, [])
+
+  useEffect(() => {
+    void checkBackend()
+    return () => {
+      activeControllerRef.current?.abort()
+    }
+  }, [checkBackend])
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       <a
@@ -30,6 +75,62 @@ function App() {
             independently, while giving faculty structured tools to author,
             audit, and evaluate question papers.
           </p>
+
+          <section
+            aria-labelledby="backend-status-heading"
+            className="mt-10 rounded-md border border-slate-200 bg-white p-5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2
+                  id="backend-status-heading"
+                  className="text-base font-semibold text-slate-900"
+                >
+                  Backend Connection Status
+                </h2>
+                <div role="status" aria-live="polite" className="mt-1 text-sm">
+                  {connection.status === 'loading' && (
+                    <p className="text-slate-700">
+                      Checking connection to the backend API…
+                    </p>
+                  )}
+                  {connection.status === 'connected' && (
+                    <p className="text-slate-900">
+                      <span
+                        aria-hidden="true"
+                        className="mr-2 inline-block font-bold text-blue-700"
+                      >
+                        ✓
+                      </span>
+                      <strong>Connected:</strong> {connection.data.service} (v
+                      {connection.data.version}, {connection.data.environment},
+                      status: {connection.data.status})
+                    </p>
+                  )}
+                  {connection.status === 'error' && (
+                    <p className="text-slate-900">
+                      <span
+                        aria-hidden="true"
+                        className="mr-2 inline-block font-bold text-amber-700"
+                      >
+                        !
+                      </span>
+                      <strong>Disconnected:</strong> {connection.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => void checkBackend()}
+                disabled={connection.status === 'loading'}
+                className="rounded border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-900 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {connection.status === 'loading' ? 'Checking…' : 'Retry'}
+              </button>
+            </div>
+          </section>
 
           <section aria-labelledby="project-overview-heading" className="mt-12">
             <h2
@@ -80,8 +181,8 @@ function App() {
           </section>
 
           <p className="mt-10 text-sm text-slate-600">
-            Status: Phase 1 foundation initialized. Authentication, database
-            integration, and examination modules will be added in upcoming
+            Status: Frontend and backend health-check integration active.
+            Authentication and database integration will be added in upcoming
             phases.
           </p>
         </div>
