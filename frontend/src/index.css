@@ -1,21 +1,150 @@
 @import "tailwindcss";
 
+:root {
+  --examora-font-scale: 1;
+  --examora-line-height: 1.6;
+  --examora-letter-spacing: 0em;
+  --examora-bg: #f8fafc;
+  --examora-surface: #ffffff;
+  --examora-surface-muted: #f1f5f9;
+  --examora-text: #0f172a;
+  --examora-text-muted: #475569;
+  --examora-border: #cbd5e1;
+  --examora-accent: #0f172a;
+  --examora-accent-text: #ffffff;
+  --examora-link: #1e40af;
+  --examora-focus: #1d4ed8;
+  --examora-font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+:root[data-contrast-theme="high_contrast_dark"] {
+  color-scheme: dark;
+  --examora-bg: #0b1120;
+  --examora-surface: #111827;
+  --examora-surface-muted: #1f2937;
+  --examora-text: #f8fafc;
+  --examora-text-muted: #cbd5e1;
+  --examora-border: #64748b;
+  --examora-accent: #f8fafc;
+  --examora-accent-text: #0b1120;
+  --examora-link: #93c5fd;
+  --examora-focus: #93c5fd;
+}
+
+:root[data-contrast-theme="yellow_on_black"] {
+  color-scheme: dark;
+  --examora-bg: #000000;
+  --examora-surface: #0a0a0a;
+  --examora-surface-muted: #171717;
+  --examora-text: #ffe600;
+  --examora-text-muted: #facc15;
+  --examora-border: #ffe600;
+  --examora-accent: #ffe600;
+  --examora-accent-text: #000000;
+  --examora-link: #fff59d;
+  --examora-focus: #ffffff;
+}
+
+:root[data-contrast-theme="black_on_cream"] {
+  color-scheme: light;
+  --examora-bg: #fdf6e3;
+  --examora-surface: #fffdf7;
+  --examora-surface-muted: #f5ecd7;
+  --examora-text: #111827;
+  --examora-text-muted: #374151;
+  --examora-border: #9ca3af;
+  --examora-accent: #111827;
+  --examora-accent-text: #fdf6e3;
+  --examora-link: #1e3a8a;
+  --examora-focus: #1d4ed8;
+}
+
+:root[data-dyslexia-font="true"] {
+  --examora-font-family: "Atkinson Hyperlegible", "Lexend", Verdana, Arial, sans-serif;
+}
+
 @layer base {
   html {
     color-scheme: light;
+    font-size: calc(16px * var(--examora-font-scale, 1));
   }
 
   body {
     margin: 0;
-    background-color: #f8fafc;
-    color: #0f172a;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    line-height: 1.6;
+    background-color: var(--examora-bg);
+    color: var(--examora-text);
+    font-family: var(--examora-font-family);
+    line-height: var(--examora-line-height);
+    letter-spacing: var(--examora-letter-spacing);
     -webkit-font-smoothing: antialiased;
   }
 
   :focus-visible {
-    outline: 3px solid #1d4ed8;
+    outline: 3px solid var(--examora-focus);
     outline-offset: 2px;
   }
+}
+
+/* Semantic accessibility-aware surface overrides for student contrast themes */
+:root[data-contrast-theme="high_contrast_dark"] .bg-white,
+:root[data-contrast-theme="yellow_on_black"] .bg-white,
+:root[data-contrast-theme="black_on_cream"] .bg-white {
+  background-color: var(--examora-surface);
+}
+
+:root[data-contrast-theme="high_contrast_dark"] .bg-slate-50,
+:root[data-contrast-theme="yellow_on_black"] .bg-slate-50,
+:root[data-contrast-theme="black_on_cream"] .bg-slate-50 {
+  background-color: var(--examora-bg);
+}
+
+:root[data-contrast-theme="high_contrast_dark"] .text-slate-900,
+:root[data-contrast-theme="yellow_on_black"] .text-slate-900,
+:root[data-contrast-theme="black_on_cream"] .text-slate-900 {
+  color: var(--examora-text);
+}
+
+:root[data-contrast-theme="high_contrast_dark"] .text-slate-700,
+:root[data-contrast-theme="high_contrast_dark"] .text-slate-600,
+:root[data-contrast-theme="yellow_on_black"] .text-slate-700,
+:root[data-contrast-theme="yellow_on_black"] .text-slate-600,
+:root[data-contrast-theme="black_on_cream"] .text-slate-700,
+:root[data-contrast-theme="black_on_cream"] .text-slate-600 {
+  color: var(--examora-text-muted);
+}
+
+:root[data-contrast-theme="high_contrast_dark"] .border-slate-200,
+:root[data-contrast-theme="high_contrast_dark"] .border-slate-300,
+:root[data-contrast-theme="yellow_on_black"] .border-slate-200,
+:root[data-contrast-theme="yellow_on_black"] .border-slate-300,
+:root[data-contrast-theme="black_on_cream"] .border-slate-200,
+:root[data-contrast-theme="black_on_cream"] .border-slate-300 {
+  border-color: var(--examora-border);
+}
+
+:root[data-contrast-theme="high_contrast_dark"] .bg-slate-900,
+:root[data-contrast-theme="yellow_on_black"] .bg-slate-900,
+:root[data-contrast-theme="black_on_cream"] .bg-slate-900 {
+  background-color: var(--examora-accent);
+  color: var(--examora-accent-text);
+}
+
+:root[data-contrast-theme="high_contrast_dark"] .text-blue-800,
+:root[data-contrast-theme="yellow_on_black"] .text-blue-800,
+:root[data-contrast-theme="black_on_cream"] .text-blue-800 {
+  color: var(--examora-link);
+}
+
+:root[data-contrast-theme="high_contrast_dark"] input,
+:root[data-contrast-theme="high_contrast_dark"] select,
+:root[data-contrast-theme="high_contrast_dark"] textarea,
+:root[data-contrast-theme="yellow_on_black"] input,
+:root[data-contrast-theme="yellow_on_black"] select,
+:root[data-contrast-theme="yellow_on_black"] textarea,
+:root[data-contrast-theme="black_on_cream"] input,
+:root[data-contrast-theme="black_on_cream"] select,
+:root[data-contrast-theme="black_on_cream"] textarea {
+  background-color: var(--examora-surface);
+  color: var(--examora-text);
+  border-color: var(--examora-border);
 }
